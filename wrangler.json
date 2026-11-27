@@ -1,24 +1,51 @@
 {
-    "name": "cinepro-core",
-    "main": "dist/server.js",
-    "compatibility_date": "2026-05-24",
-    "build": {
-        "command": "npm install && npm run build"
-    },
-    "workers_dev": true,
-    "observability": {
-        "enabled": true
-    },
-    "vars": {
-        "HOST": "0.0.0.0",
-        "PORT": "3000",
-        "NODE_ENV": "production",
-        "CACHE_TYPE": "memory",
-        "STREMIO_ADDON": "true",
-        "CORS_ORIGIN": "*",
-        "MCP_ENABLED": "true"
-    },
-    "secrets": {
-        "required": ["TMDB_API_KEY"]
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "cinepro-core",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-11-27",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "build": {
+    "command": "npm install && npm run build"
+  },
+  "workers_dev": true,
+  "observability": {
+    "enabled": true
+  },
+  "vars": {
+    "HOST": "0.0.0.0",
+    "PORT": "3000",
+    "NODE_ENV": "production",
+    "CACHE_TYPE": "memory",
+    "STREMIO_ADDON": "true",
+    "CORS_ORIGIN": "*",
+    "MCP_ENABLED": "true"
+  },
+  "containers": [
+    {
+      "class_name": "CineProContainer",
+      "image": "./Dockerfile",
+      "max_instances": 1
     }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "CINEPRO_CONTAINER",
+        "class_name": "CineProContainer"
+      }
+    ]
+  },
+  "exports": {
+    "CineProContainer": {
+      "type": "durable-object",
+      "storage": "sqlite"
+    }
+  },
+  "secrets": {
+    "required": [
+      "TMDB_API_KEY"
+    ]
+  }
 }
