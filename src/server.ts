@@ -114,6 +114,7 @@ ${borderBottom}
 `);
 }
 
-main().catch(() => {
+main().catch((error: unknown) => {
+    console.error('[CinePro] Startup failed:', error);
     process.exit(1);
 });
